@@ -1,0 +1,164 @@
+/* Keep the original SVG icons visible inside the skin button template. */
+button.addr-icon-btn { padding: 0 !important; width: 28px; min-width: 28px; height: 28px; min-height: 28px; flex: 0 0 28px; }
+button.addr-icon-btn svg { width: 16px; min-width: 16px; height: 16px; flex: 0 0 16px; color: inherit; }
+#createWordHelp, #createWordStatus { margin-bottom: 1rem; }
+#createFinalWordWrap[hidden] { display: none; }
+
+#walletQrDialog > article { background: rgba(var(--td-skin-table-bg-rgb), .985) !important; color: var(--td-skin-text-field); }
+#walletQrStatus { color: var(--td-skin-text-field); max-width: 24rem; }
+#createWordProgress { color: var(--td-skin-text-field); font-weight: 600; }
+
+/* Original QR dialog, with all surfaces inheriting the selected OMA skin. */
+#walletQrDialog > article { width: min(24rem, calc(100vw - 2rem)); max-height: 90vh; overflow: auto; }
+#walletQrDialog > article > header, #walletQrDialog > article > footer { background: transparent; color: inherit; }
+#walletQrDialog header strong { color: var(--td-skin-text-strong); font: inherit; font-size: 18px; font-weight: 700; line-height: 1.3; }
+#walletQrStatus { text-align: center; margin: .75rem 0 1rem; }
+
+/* Preserve the original Swaps glass card and Analyzer inside the Desktop dialog. */
+#openOfferDialog {
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--td-skin-text);
+  font-family: inherit;
+  max-width: none;
+}
+#openOfferDialog::backdrop {
+  background: rgba(var(--td-skin-black-rgb), .42);
+  backdrop-filter: blur(6px);
+}
+#openOfferDialog > article.card {
+  margin: 0;
+  background: radial-gradient(circle at top left, rgba(var(--td-skin-primary-glow-rgb), .20), rgba(var(--td-skin-panel-rgb), .99)) !important;
+  color: var(--td-skin-text);
+  font-family: inherit;
+}
+#openOfferDialog .h { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 600; }
+#openOfferDialog .grid { display: grid; gap: 12px; }
+#openOfferDialog .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#openOfferDialog .trade-row { display: grid; grid-template-columns: 1fr 1.4fr 2fr; gap: 8px; align-items: end; }
+#openOfferDialog .trade-col { min-width: 0; }
+#openOfferDialog .ttl-fields { display: flex; gap: 6px; align-items: center; }
+#openOfferDialog .ttl-fields select { flex: 2 1 0; min-width: 0; }
+#openOfferDialog .ttl-fields input { flex: 1 1 0; min-width: 4rem; }
+#openOfferDialog .note { font-size: 12px; color: var(--td-skin-text-muted); opacity: 1; }
+#openOfferDialog .field-block { margin-top: .5rem; }
+#openOfferDialog .panel,
+#openOfferDialog .analyzer-panel {
+  border: 1px solid rgba(var(--td-skin-border-rgb), .55);
+  border-radius: 14px;
+  padding: 10px;
+  background: rgba(var(--td-skin-table-bg-rgb), .96);
+  color: var(--td-skin-text);
+}
+#openOfferDialog .analyzer-meta-panel { color: var(--td-skin-text); }
+#openOfferDialog .analyzer-meta-panel small { color: var(--td-skin-text-muted); opacity: 1; }
+#openOfferDialog .analyzer-meta-panel strong,
+#openOfferDialog .panel strong,
+#openOfferDialog h3,
+#openOfferDialog h4 { color: var(--td-skin-text-strong); }
+#openOfferDialog p,
+#openOfferDialog label { color: var(--td-skin-text-muted); opacity: 1; display: block; font-size: 12px; margin-bottom: 4px; }
+#openOfferDialog input,
+#openOfferDialog select,
+#openOfferDialog textarea { color-scheme: auto; font-family: inherit; }
+#openOfferDialog input::placeholder,
+#openOfferDialog textarea::placeholder { color: var(--td-skin-text-muted); opacity: .8; }
+#openOfferDialog #openOfferAsset,
+#openOfferDialog #openOfferAnalyzerHints,
+#openOfferDialog #openOfferQueue { overflow-wrap: anywhere; }
+#openOfferDialog .oma-request-row { color: var(--td-skin-text); }
+#openOfferQuantityDialog {
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--td-skin-text);
+  font-family: inherit;
+  max-width: none;
+}
+#openOfferQuantityDialog::backdrop {
+  background: rgba(var(--td-skin-black-rgb), .48);
+  backdrop-filter: blur(6px);
+}
+#openOfferQuantityDialog > article.card {
+  margin: 0;
+  background: radial-gradient(circle at top left, rgba(var(--td-skin-primary-glow-rgb), .20), rgba(var(--td-skin-panel-rgb), .99)) !important;
+  color: var(--td-skin-text);
+  font-family: inherit;
+}
+#openOfferQuantityDialog h3 { color: var(--td-skin-text-strong); }
+#openOfferQuantityDialog p,
+#openOfferQuantityDialog label { color: var(--td-skin-text-muted); opacity: 1; }
+#openOfferQuantityDialog input { color-scheme: auto; font-family: inherit; }
+#openOfferQuantityDialog #openOfferQuantityError:not(:empty) { color: var(--td-skin-text-strong); font-weight: 600; }
+@media (max-width: 640px) {
+  #openOfferDialog .grid.two,
+  #openOfferDialog .trade-row { grid-template-columns: 1fr; }
+}
+
+/* Desktop Assets only: preserve the source wallet page and its overflow container. */
+#assetsTable { min-width: 900px; table-layout: auto; }
+#assetsTable thead th:nth-child(1), #assetsTable tbody td:nth-child(1) { width: 7%; }
+#assetsTable thead th:nth-child(2), #assetsTable tbody td:nth-child(2) { width: 13%; }
+#assetsTable thead th:nth-child(3), #assetsTable tbody td:nth-child(3) { width: 1%; white-space: nowrap; }
+#assetsTable thead th:nth-child(4), #assetsTable tbody td:nth-child(4) { width: 24%; }
+#assetsTable thead th:nth-child(5), #assetsTable tbody td:nth-child(5) { width: 43%; }
+#assetsTable .asset-icon-cell { vertical-align: middle; }
+#assetsTable .asset-icon { display: block; width: 24px; height: 24px; object-fit: contain; }
+#assetsTable .asset-id-cell { white-space: normal; overflow-wrap: anywhere; }
+
+#vaultsTable td:last-child { width: 1%; }
+#vaultsTable td:last-child > button {
+  display: block;
+  width: max-content;
+  margin: 0;
+  padding: .35rem .75rem;
+  white-space: nowrap;
+}
+#vaultsTable td:last-child > button + button { margin-top: .35rem; }
+
+#appRequestStatus:empty { display: none; }
+.wallet-lock-controls { margin: .5rem 0; }
+.wallet-lock-controls button { width: auto; margin: 0; }
+#keyfileStatus { margin-left: auto; color: var(--td-skin-text-muted); }
+
+#desktopRedeem > article.card,
+#homeDosDialog > article.card,
+#walletVaultAction > article.card {
+  background: rgb(var(--td-skin-table-bg-rgb)) !important;
+  backdrop-filter: none !important;
+}
+
+#desktopRedeem header .muted { opacity: 1; }
+
+#homeDosDialog > article.card,
+#walletVaultAction > article.card { width: min(30rem, calc(100vw - 2rem)); }
+
+#homeDosTarget,
+#homeDosDialogMessage,
+#walletVaultActionDetails,
+#walletVaultActionStatus,
+#walletVaultActionAmountField label {
+  color: var(--td-skin-text-field);
+  overflow-wrap: anywhere;
+}
+#homeDosDialogMessage:empty,
+#walletVaultActionStatus:empty { display: none; }
+#homeDosEditor input { margin-bottom: .35rem; }
+#homeDosAddressInput::selection,
+#walletVaultActionAmount::selection {
+  color: var(--td-skin-panel);
+  background-color: var(--td-skin-text-field);
+}
+
+.oma-redeem-instructions {
+  border: 1px solid rgba(var(--td-skin-border-rgb), .5);
+  border-radius: .75rem;
+  padding: .85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.oma-redeem-instructions p {
+  margin: .35rem 0 0;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,311 @@
+{
+  "name": "OMA Desktop Wallet",
+  "readOnly": false,
+  "legacyScriptsRetained": 0,
+  "routes": {
+    "/desktop-ui.css": {
+      "file": "desktop-ui.css",
+      "mime": "text/css",
+      "sha256": "5bc3e0f35a14c1f1ba777295897c5cd8aa5e4a60b5284f276300ce144f652862"
+    },
+    "/wallet.html": {
+      "file": "wallet.html",
+      "mime": "text/html; charset=utf-8",
+      "sha256": "cea15e59f2bffa86425c890beea4a00235107b7283a58bdf03bf5e118ec3463b"
+    },
+    "/static/css/style.css": {
+      "file": "static/css/style.css",
+      "mime": "text/css",
+      "sha256": "b6f0ee218f75de6781f4008d982bf29946b1ec72c90ca3091d8fee9e93709409"
+    },
+    "/static/icon/logo.png": {
+      "file": "static/icon/logo.png",
+      "mime": "image/png",
+      "sha256": "37322dfa2f1a082860272852c72c02801fee840589a335d375a0a62fd5a48e71"
+    },
+    "/static/icon/kas.png": {
+      "file": "static/icon/kas.png",
+      "mime": "image/png",
+      "sha256": "d7b237c0f701a9715ad2b6c9b0f594bb66436054945ff3cd77d0b04ebc464052"
+    },
+    "/static/icon/TD_Icon.png": {
+      "file": "static/icon/TD_Icon.png",
+      "mime": "image/png",
+      "sha256": "aa91d156bad1a94091c1701d7b1d48ae9898e81f4a19a210a60b6faca4190026"
+    },
+    "/static/icon/favicon.ico": {
+      "file": "static/icon/favicon.ico",
+      "mime": "image/x-icon",
+      "sha256": "122631499ec670eacf1825951eacfbdd644618b53cf9cb842feb8cdf29cfebb8"
+    },
+    "/covenants/oma-kcc20-v1/artifact.json": {
+      "file": "covenants/oma-kcc20-v1/artifact.json",
+      "mime": "application/json",
+      "sha256": "cfc59381ae12eb1b87b0309cc3fa6946be5c312ddd2b80555559a8dd4b7d5db9"
+    },
+    "/vendor/pico.min.css": {
+      "file": "vendor/pico.min.css",
+      "mime": "text/css",
+      "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db"
+    },
+    "/renderer-adapter.js": {
+      "file": "renderer-adapter.js",
+      "mime": "text/javascript",
+      "sha256": "e4df600ea032d8790f9b5931199eae1dc8ff399c5ad963dda8e34d8e9e942861"
+    },
+    "/swap-analyzer-shared.js": {
+      "file": "swap-analyzer-shared.js",
+      "mime": "text/javascript",
+      "sha256": "16b98e6fea2fb304c57620364ab56a64b9bba0e6733d17856f7a0ee85f56b573"
+    },
+    "/open-maker-analyzer.mjs": {
+      "file": "open-maker-analyzer.mjs",
+      "mime": "text/javascript",
+      "sha256": "53225425e6e6f86ea5ca70884b64178e033eea017a4703ff6f5800de7d8a04c1"
+    },
+    "/appearance-policy.mjs": {
+      "file": "appearance-policy.mjs",
+      "mime": "text/javascript",
+      "sha256": "b1defc0e01c731fc60eeb1f229625825f6d597ecdb6774cf1ddf5d91b4d650e4"
+    },
+    "/transaction-review.mjs": {
+      "file": "transaction-review.mjs",
+      "mime": "text/javascript",
+      "sha256": "06743ea18c084b631856808bc45df09640576eb59c99c082828f635e7ecee76e"
+    },
+    "/app-request.mjs": {
+      "file": "app-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "2219acbdf36a913a884bc71535d9943aed0c4641bfed4a148af845e126cab376"
+    },
+    "/kcc20-program.mjs": {
+      "file": "kcc20-program.mjs",
+      "mime": "text/javascript",
+      "sha256": "ae6687bef70a3e61692095969370abbfa16088be425e96eeae5914bc7aacf23f"
+    },
+    "/kcc20-burn-request.mjs": {
+      "file": "kcc20-burn-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "d9764451e499de346a7a392dbe917145af897ef99aad57d11d8b827ea0919ddf"
+    },
+    "/kcc20-deploy-request.mjs": {
+      "file": "kcc20-deploy-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "be9cfc18808a5e522c7c762ce4cdf11a328c979b31095ad5fd6616e9058dd5ec"
+    },
+    "/kcc20-issue-request.mjs": {
+      "file": "kcc20-issue-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "a8a6410a3a09a2e37ce41e0c500d5e397805f53529efa00fb3a662702dd1b010"
+    },
+    "/kcc20-ownership-request.mjs": {
+      "file": "kcc20-ownership-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "acea46b1df9673c6a628a7a0333ceac1d5c8eb205f02475f6630804ab3f7c062"
+    },
+    "/offer-request.mjs": {
+      "file": "offer-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "6242b44d079eba097498e2fdeb0149472b2d69d33e4798cd97287e072ff50085"
+    },
+    "/offer-policy.mjs": {
+      "file": "offer-policy.mjs",
+      "mime": "text/javascript",
+      "sha256": "b176685debfc196ff2f8ee0defae71690dcb991baf0a171d959405b57286d143"
+    },
+    "/direct-offer-request.mjs": {
+      "file": "direct-offer-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "d6e4af40ba51141c0dd74273a254e967d73ac341bf332cbc59a334993bfee1f6"
+    },
+    "/engine/coupon-parser.mjs": {
+      "file": "engine/coupon-parser.mjs",
+      "mime": "text/javascript",
+      "sha256": "76375fc684b3140d646f1e7dde1db2c6f1dabd07320705de2ebcf6ac0fc79b67"
+    },
+    "/engine/funding-candidates.mjs": {
+      "file": "engine/funding-candidates.mjs",
+      "mime": "text/javascript",
+      "sha256": "c0416f4ddfaa224d44b9c973b47228593d1426976112d82e2b49cf72aa31a8bb"
+    },
+    "/engine/kcc20-relay-fee.mjs": {
+      "file": "engine/kcc20-relay-fee.mjs",
+      "mime": "text/javascript",
+      "sha256": "913e699f85d96061556c096276291ed08313cc88ed6a6c7731ad755b94a757e6"
+    },
+    "/engine/key-derivation.mjs": {
+      "file": "engine/key-derivation.mjs",
+      "mime": "text/javascript",
+      "sha256": "7a5a9617e56081e99eb2884a68f893e54b5255083f64cd4f7f3f923a91141c36"
+    },
+    "/engine/krc-script.mjs": {
+      "file": "engine/krc-script.mjs",
+      "mime": "text/javascript",
+      "sha256": "5be7c99804b98227ad450f510e35687857dc508eb34343569a1ef90079deacf2"
+    },
+    "/engine/network-shared.mjs": {
+      "file": "engine/network-shared.mjs",
+      "mime": "text/javascript",
+      "sha256": "17bc5c7a61f5b8ef70f679892e54f5cbd382ff70a21299235de0a7318b0f7aa2"
+    },
+    "/engine/networks.mjs": {
+      "file": "engine/networks.mjs",
+      "mime": "text/javascript",
+      "sha256": "5cceb3a9a421d72852cb8407ef6036bc6b34c4ef7db825acff3d4a69f453203e"
+    },
+    "/engine/oma-core.mjs": {
+      "file": "engine/oma-core.mjs",
+      "mime": "text/javascript",
+      "sha256": "4de31d8ed43ec03fc3b1033b48ced15bb50a71af56c0da1a296d09762a529869"
+    },
+    "/engine/sdk/kaspa.js": {
+      "file": "engine/sdk/kaspa.js",
+      "mime": "text/javascript",
+      "sha256": "719bb549dce0d71b10f85954fe2d759e68b45fd5e7320ad5669f4ef5b1d12c5a"
+    },
+    "/engine/sdk/kaspa_bg.wasm": {
+      "file": "engine/sdk/kaspa_bg.wasm",
+      "mime": "application/wasm",
+      "sha256": "fb123e1b4ee983e5dce25707ae4cc25ec83fb69a71f6cba56674b0dd3c55b573"
+    },
+    "/engine/send-engine.mjs": {
+      "file": "engine/send-engine.mjs",
+      "mime": "text/javascript",
+      "sha256": "e2bc872644565d76d846d57ae57afda303cb3963c2ae874134a919c4b4b9b078"
+    },
+    "/engine/wallet-qr.mjs": {
+      "file": "engine/wallet-qr.mjs",
+      "mime": "text/javascript",
+      "sha256": "4480c83461e440703dae1fa8005bb36f55bb82468cff76b929ae356de9f161cc"
+    },
+    "/programmable-kas-request.mjs": {
+      "file": "programmable-kas-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "107e01907e00bb0721e974055fef2c2f9813c4fa875116b66d9b4254565a104c"
+    },
+    "/d-stablecoins-review-artifacts.mjs": {
+      "file": "d-stablecoins-review-artifacts.mjs",
+      "mime": "text/javascript",
+      "sha256": "3eff4f6ac675b7b0b5b6b36105c6646d15c43c594378b56afbf2a4b536db51c1"
+    },
+    "/d-stablecoins-program.mjs": {
+      "file": "d-stablecoins-program.mjs",
+      "mime": "text/javascript",
+      "sha256": "647fb8cacc555946336b983c5a7de97be3ccdd70ce68bd0a1e131b0c44f3b16d"
+    },
+    "/d-stablecoins-request.mjs": {
+      "file": "d-stablecoins-request.mjs",
+      "mime": "text/javascript",
+      "sha256": "67d8bc34c6bb924a3b579ae64baf319b8aaaf8b9f8532e5e4cb076fb44981719"
+    },
+    "/d-stablecoins-evidence.mjs": {
+      "file": "d-stablecoins-evidence.mjs",
+      "mime": "text/javascript",
+      "sha256": "a0deb02d67cd2fafa3539da9d49d1a23e01fc38d6b29e9e8e2f20c65d6f64fb5"
+    },
+    "/d-stablecoins-family.mjs": {
+      "file": "d-stablecoins-family.mjs",
+      "mime": "text/javascript",
+      "sha256": "c706d3f2ce18ee63bb104df32c6abf51c117bf3f755e152e51f448a354f7b61f"
+    },
+    "/d-stablecoins-fallback-artifact.mjs": {
+      "file": "d-stablecoins-fallback-artifact.mjs",
+      "mime": "text/javascript",
+      "sha256": "8eaefe7025ef6407902c76f198306621b5666196da437e0ea44635dc0e9dd554"
+    },
+    "/d-stablecoins-kraken-artifact.mjs": {
+      "file": "d-stablecoins-kraken-artifact.mjs",
+      "mime": "text/javascript",
+      "sha256": "d39ca6890bd0487e68a42f2f3373ed87f36c2be5a9978be069b6f489a73b67b9"
+    },
+    "/d-stablecoins-feed-artifact.mjs": {
+      "file": "d-stablecoins-feed-artifact.mjs",
+      "mime": "text/javascript",
+      "sha256": "995abb6f34887b66d2528754b018117d4077b521edb7be5a31a02a0c58c1b2fd"
+    },
+    "/d-stablecoins-feeds.mjs": {
+      "file": "d-stablecoins-feeds.mjs",
+      "mime": "text/javascript",
+      "sha256": "6fb508bd994d004c7724d868a9e89a4f6d0eef255bc6150fd96d56710368ea69"
+    },
+    "/d-stablecoins-redeem-artifact.mjs": {
+      "file": "d-stablecoins-redeem-artifact.mjs",
+      "mime": "text/javascript",
+      "sha256": "00cf6cd33789ed4a033b8f78e23df08dd8a29ea851527c024357eef688105a51"
+    },
+    "/d-stablecoins-redeem-prices.mjs": {
+      "file": "d-stablecoins-redeem-prices.mjs",
+      "mime": "text/javascript",
+      "sha256": "1a468f96c1c79e6833ca4e39bd8d2baa4a6e390cc6d624fd96cd47f94f03e00e"
+    },
+    "/d-stablecoins-demo-artifact.mjs": {
+      "file": "d-stablecoins-demo-artifact.mjs",
+      "mime": "text/javascript",
+      "sha256": "1483bfe176b5024a29a1892d896b4c27749dcbc547c0728c33c68127fb018509"
+    },
+    "/d-stablecoins-demo-prices.mjs": {
+      "file": "d-stablecoins-demo-prices.mjs",
+      "mime": "text/javascript",
+      "sha256": "78f7436dee3b8c22085617ee6150563cceb1fbc4e4d32a443a3e19ea72d82e36"
+    },
+    "/d-stablecoins-expansion-artifact.mjs": {
+      "file": "d-stablecoins-expansion-artifact.mjs",
+      "mime": "text/javascript",
+      "sha256": "9cf6bd3f1515d9aec850a638ec05d9e5062293766784d7c682e4cd15ece2c38d"
+    }
+  },
+  "sources": [
+    {
+      "path": "Compliance_Wallet/wallet.html",
+      "sha256": "cf1d5eb262bb557c5ccf4fad531ecc1c99395813eb304e303234c9713a3ab942"
+    },
+    {
+      "path": "Compliance_Wallet/static/css/style.css",
+      "sha256": "bb1a4d84fdad7337b8fc98bf3037b3a68f7c800bfabe779bb62d5a430f6bad75"
+    },
+    {
+      "path": "Compliance_Wallet/static/icon/logo.png",
+      "sha256": "37322dfa2f1a082860272852c72c02801fee840589a335d375a0a62fd5a48e71"
+    },
+    {
+      "path": "Compliance_Wallet/static/icon/kas.png",
+      "sha256": "d7b237c0f701a9715ad2b6c9b0f594bb66436054945ff3cd77d0b04ebc464052"
+    },
+    {
+      "path": "Compliance_Wallet/static/icon/TD_Icon.png",
+      "sha256": "aa91d156bad1a94091c1701d7b1d48ae9898e81f4a19a210a60b6faca4190026"
+    },
+    {
+      "path": "Compliance_Wallet/static/icon/favicon.ico",
+      "sha256": "122631499ec670eacf1825951eacfbdd644618b53cf9cb842feb8cdf29cfebb8"
+    },
+    {
+      "path": "Compliance_Wallet/static/covenants/oma-kcc20-v1/artifact.json",
+      "sha256": "cfc59381ae12eb1b87b0309cc3fa6946be5c312ddd2b80555559a8dd4b7d5db9"
+    },
+    {
+      "path": "desktop/vendor/pico.min.css",
+      "sha256": "fbc9a63fc9fc9f72d12fd7fc9806e11fa9f77ae4f9cad146b27003a1119ba3db"
+    },
+    {
+      "path": "desktop/renderer-adapter.js",
+      "sha256": "66f734ed202f144e140654b7e6a9bee7e6dda16c4f1deb618e885f2cb2195039"
+    },
+    {
+      "path": "Compliance_Wallet/static/js/swap_analyzer_shared.js",
+      "sha256": "16b98e6fea2fb304c57620364ab56a64b9bba0e6733d17856f7a0ee85f56b573"
+    },
+    {
+      "path": "Compliance_Wallet/shared/desktop-signing/open-maker-analyzer.ts",
+      "sha256": "74059ebc61b3a927e9745ffaf5ff28978ab4e32965a46fb91636af981683c103"
+    },
+    {
+      "path": "Compliance_Wallet/shared/desktop-signing/open-maker-builder.ts",
+      "sha256": "fb529d469326325c4536dc427eb022e0f2aab74e3bb4deb4e1c65da575594db1"
+    },
+    {
+      "path": "Compliance_Wallet/server/src/routes/swap_mode_open_v2.ts",
+      "sha256": "5315c98803da37829ed5245ebd1ddece2663c74048db2227566598118f0373e5"
+    }
+  ]
+}

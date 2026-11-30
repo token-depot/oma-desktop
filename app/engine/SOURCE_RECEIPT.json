@@ -1,0 +1,97 @@
+{
+  "sdk": "2.0.1",
+  "sources": [
+    {
+      "file": "wallet.html",
+      "sha256": "cf1d5eb262bb557c5ccf4fad531ecc1c99395813eb304e303234c9713a3ab942"
+    },
+    {
+      "file": "server/src/routes/wallet_send.ts",
+      "sha256": "f00878e2441d2c250d78688bbef141296cf55abc37cf73608ecdd5a92d883eb2"
+    },
+    {
+      "file": "server/src/routes/wallets.ts",
+      "sha256": "de17e3b840894d7c4427326d4a26d1442e609bf6e9d5bebabd0c464d43ab242a"
+    },
+    {
+      "file": "server/src/networks.ts",
+      "sha256": "f9336f894b67ca76ef6437977525571976154b2f53c906f9907c68623c47cf7c"
+    },
+    {
+      "file": "static/js/network_shared.js",
+      "sha256": "32317267da975f98b623987bbbc967f1bd58a51efc172c57eec225761601a3c3"
+    },
+    {
+      "file": "static/js/wallet.js",
+      "sha256": "08a24bcbf64e548273c7763afa9562ebc02e36edc5535785bca6a31be2f2b19a"
+    },
+    {
+      "file": "static/js/send_engine.js",
+      "sha256": "092a16d567ee29210228ac2baf611ec2eb89b0da18882e89d50bd3ae14f472ae"
+    },
+    {
+      "file": "static/js/bulk_transfer_helper.js",
+      "sha256": "58fc1889ab59cc261448e11dbee75a8b8fdab92320282ec8158b227dd85b6285"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "oma-core.mjs",
+      "sha256": "e03b01d5af304c2629a8c4ae911185be27475302a73575235a5669f4484b20b3"
+    },
+    {
+      "file": "funding-candidates.mjs",
+      "sha256": "39cec70c8a1730f99870945af0147405166d863e830e5a3b016d4a19f989f471"
+    },
+    {
+      "file": "networks.mjs",
+      "sha256": "5cceb3a9a421d72852cb8407ef6036bc6b34c4ef7db825acff3d4a69f453203e"
+    },
+    {
+      "file": "network-shared.mjs",
+      "sha256": "17bc5c7a61f5b8ef70f679892e54f5cbd382ff70a21299235de0a7318b0f7aa2"
+    },
+    {
+      "file": "key-derivation.mjs",
+      "sha256": "7a5a9617e56081e99eb2884a68f893e54b5255083f64cd4f7f3f923a91141c36"
+    },
+    {
+      "file": "wallet-qr.mjs",
+      "sha256": "4480c83461e440703dae1fa8005bb36f55bb82468cff76b929ae356de9f161cc"
+    },
+    {
+      "file": "wallet-creation.mjs",
+      "sha256": "e274572d745a026ea4ab3341882e89c10f4aaa2a3d4a2887c3f1fcc4cb10d610"
+    },
+    {
+      "file": "krc-script.mjs",
+      "sha256": "5be7c99804b98227ad450f510e35687857dc508eb34343569a1ef90079deacf2"
+    },
+    {
+      "file": "send-engine.mjs",
+      "sha256": "e2bc872644565d76d846d57ae57afda303cb3963c2ae874134a919c4b4b9b078"
+    },
+    {
+      "file": "coupon-parser.mjs",
+      "sha256": "76375fc684b3140d646f1e7dde1db2c6f1dabd07320705de2ebcf6ac0fc79b67"
+    },
+    {
+      "file": "sdk/kaspa.js",
+      "sha256": "719bb549dce0d71b10f85954fe2d759e68b45fd5e7320ad5669f4ef5b1d12c5a"
+    },
+    {
+      "file": "sdk/kaspa_bg.wasm",
+      "sha256": "fb123e1b4ee983e5dce25707ae4cc25ec83fb69a71f6cba56674b0dd3c55b573"
+    },
+    {
+      "file": "bip39-english.mjs",
+      "sha256": "ef7673de6b486be7a34c3ccd38945dc5723f4ac5c5ca7c0b0ffa4403974f4d9e"
+    }
+  ],
+  "changes": [
+    "Three optional asynchronous before-sign hooks; no transaction algorithm changes",
+    "Self-custody derivation block reused; intermediate SDK objects released",
+    "Pure functions extracted without starting the server",
+    "User-entered 12/24 words use original standard recovery derivation and creation v1 backup shapes; local registration replaces server fetch; no recovery-word generation"
+  ]
+}

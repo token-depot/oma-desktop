@@ -1,0 +1,11 @@
+{
+  "version": "0.3.186",
+  "platform": "macOS arm64",
+  "electron": "45.2.3",
+  "kaspaSdk": "2.0.1",
+  "signedMacPayloadSha256": "4c8f0f3315d08ba20c23eb4b78978b87c2c85c7d39c0828e5317b3b9d4fd0542",
+  "appFileCount": 168,
+  "packagedAssetCount": 50,
+  "sourceExport": "Contents/Resources/app from the verified Developer ID build. The asset manifest stores project-relative provenance paths.",
+  "sdkProvenance": "The pinned SDK binaries retain compiled source paths from their original build."
+}

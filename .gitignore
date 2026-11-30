@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+node_modules/
+dist/
+*.app/
+*.dmg
+*.p12
+*.pem
+*.key
+*.log

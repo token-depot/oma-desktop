@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMA Desktop Wallet</title>
+  <link rel="icon" href="/static/icon/favicon.ico">
+  <link rel="stylesheet" href="/vendor/pico.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  
+  <style>
+    .half { padding:.25rem .5rem; line-height:1.0 }
+    .toolbar { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center }
+    .addr { word-break:break-all }
+    .muted { opacity:.7 }
+
+    /* Restore "contrast" button styling (Delete Wallet) */
+    button.contrast{
+      background:var(--td-skin-primary) !important;
+      color:var(--td-skin-white) !important;
+      border:1px solid rgba(var(--td-skin-primary-glow-rgb), 0.9) !important;
+    }
+    button.contrast:hover{
+      background:var(--td-skin-primary-hover) !important;
+    }
+
+    /* MAX pressed state */
+    #btnMax.is-pressed { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(var(--td-skin-black-rgb), .2); opacity:.9; }
+    #btnMax[aria-busy="true"]::after { content: '…'; margin-left: .35em; }
+
+    /* Ensure dialog and banner text wrap */
+    #createDialog p,
+    #createResultText { white-space: normal; overflow-wrap:anywhere; word-break:break-word; }
+
+    /* Address card: compact address actions + QR modal */
+    .wallet-address-wrap { display:block }
+    .addr{
+      display:flex; align-items:center; gap:.35rem; flex-wrap:wrap;
+      overflow-wrap:anywhere; word-break:break-word;
+    }
+    .addr-actions{ display:inline-flex; align-items:center; gap:.25rem }
+    .addr-icon-btn{
+      width:28px; height:28px; padding:0; border-radius:999px;
+      display:inline-flex; align-items:center; justify-content:center;
+      border:1px solid rgba(var(--td-skin-white-rgb), .45); background:transparent; color:var(--td-skin-white); cursor:pointer;
+      box-shadow:none;
+    }
+    .addr-icon-btn:hover{ background:rgba(var(--td-skin-white-rgb), .08); border-color:rgba(var(--td-skin-white-rgb), .8) }
+    .addr-icon-btn:focus-visible{ outline:2px solid rgba(var(--td-skin-white-rgb), .75); outline-offset:2px }
+    .addr-icon-btn svg{ width:16px; height:16px; display:block }
+    .wallet-qr-dialog::backdrop{ background:rgba(var(--td-skin-panel-rgb), .55) }
+    .wallet-qr-dialog article{ min-width:min(92vw, 240px) }
+
+    #tdproLicenseRequiredDialog{
+      border:none;
+      padding:0;
+      background:transparent;
+      color:var(--td-skin-text);
+      max-width:min(92vw, 760px);
+    }
+    #tdproLicenseRequiredDialog::backdrop{
+      background:rgba(var(--td-skin-panel-rgb), .32);
+      backdrop-filter:blur(4px);
+    }
+    #tdproLicenseRequiredDialog article{
+      margin:0;
+      min-width:min(92vw, 720px);
+      background:rgba(var(--td-skin-table-bg-rgb), .985);
+      color:var(--td-skin-text);
+      border:1px solid rgba(var(--td-skin-border-rgb), .72);
+      border-radius:22px;
+      box-shadow:0 18px 46px rgba(var(--td-skin-black-rgb), .18), 0 0 24px rgba(var(--td-skin-primary-glow-rgb), .12);
+    }
+    #tdproLicenseRequiredDialog header,
+    #tdproLicenseRequiredDialog footer{
+      background:transparent !important;
+      color:var(--td-skin-text-strong);
+      border:none;
+      box-shadow:none;
+    }
+    #tdproLicenseRequiredDialog p{
+      color:var(--td-skin-text);
+    }
+    #tdproLicenseRequiredDialog strong{
+      color:var(--td-skin-text-strong);
+    }
+    #tdproLicenseRequiredDialog footer{
+      display:flex;
+      justify-content:flex-end;
+      padding-top:0;
+    }
+    #tdproLicenseRequiredDialog footer button{
+      background:var(--td-skin-primary);
+      color:var(--td-skin-button-text);
+      border:1px solid rgba(var(--td-skin-primary-hover-rgb), .86);
+      box-shadow:0 0 16px rgba(var(--td-skin-primary-glow-rgb), .16);
+    }
+    #tdproLicenseRequiredDialog footer button:hover{
+      background:var(--td-skin-primary-hover);
+    }
+    /* Skin-safe wallet dialogs: create/import/recover/delete/passphrase surfaces must stay readable across every skin. */
+    #createDialog,
+    #changePassphraseDialog,
+    #recoverDialog,
+    #importDialog,
+    #deleteDialog{
+      border:none;
+      padding:0;
+      background:transparent;
+      color:var(--td-skin-text);
+      max-width:min(94vw, 760px);
+    }
+    #createDialog::backdrop,
+    #changePassphraseDialog::backdrop,
+    #recoverDialog::backdrop,
+    #importDialog::backdrop,
+    #deleteDialog::backdrop{
+      background:rgba(var(--td-skin-black-rgb), .56);
+      backdrop-filter:blur(4px);
+    }
+    #createDialog article,
+    #changePassphraseDialog article,
+    #recoverDialog article,
+    #importDialog article,
+    #deleteDialog article{
+      margin:0;
+      min-width:min(94vw, 720px);
+      background:rgba(var(--td-skin-table-bg-rgb), .985) !important;
+      color:var(--td-skin-text) !important;
+      border:1px solid rgba(var(--td-skin-border-rgb), .74);
+      border-radius:22px;
+      box-shadow:0 18px 46px rgba(var(--td-skin-black-rgb), .22), 0 0 24px rgba(var(--td-skin-primary-glow-rgb), .14);
+    }
+    #createDialog header, #createDialog footer,
+    #changePassphraseDialog header, #changePassphraseDialog footer,
+    #recoverDialog header, #recoverDialog footer,
+    #importDialog header, #importDialog footer,
+    #deleteDialog header, #deleteDialog footer{
+      background:transparent !important;
+      color:var(--td-skin-text-strong) !important;
+      border:none;
+      box-shadow:none;
+    }
+    #createDialog p, #createDialog small, #createDialog label, #createDialog strong,
+    #changePassphraseDialog p, #changePassphraseDialog small, #changePassphraseDialog label, #changePassphraseDialog strong,
+    #recoverDialog p, #recoverDialog small, #recoverDialog label, #recoverDialog strong,
+    #importDialog p, #importDialog small, #importDialog label, #importDialog strong,
+    #deleteDialog p, #deleteDialog small, #deleteDialog label, #deleteDialog strong{
+      color:var(--td-skin-text-strong) !important;
+      opacity:1 !important;
+    }
+    #createDialog .muted,
+    #changePassphraseDialog .muted,
+    #recoverDialog .muted,
+    #importDialog .muted,
+    #deleteDialog .muted{
+      color:var(--td-skin-text) !important;
+      opacity:1 !important;
+    }
+    #createDialog input, #createDialog select,
+    #changePassphraseDialog input, #changePassphraseDialog select,
+    #recoverDialog input, #recoverDialog select,
+    #importDialog input, #importDialog select,
+    #deleteDialog input, #deleteDialog select{
+      background:#fff !important;
+      color:#111 !important;
+      -webkit-text-fill-color:#111 !important;
+      caret-color:#111 !important;
+      border:1px solid rgba(176, 136, 37, .58) !important;
+      box-shadow:0 1px 0 rgba(255,255,255,.9) inset !important;
+      color-scheme:light !important;
+    }
+    #createDialog input:-webkit-autofill, #createDialog input:-webkit-autofill:hover, #createDialog input:-webkit-autofill:focus,
+    #changePassphraseDialog input:-webkit-autofill, #changePassphraseDialog input:-webkit-autofill:hover, #changePassphraseDialog input:-webkit-autofill:focus,
+    #recoverDialog input:-webkit-autofill, #recoverDialog input:-webkit-autofill:hover, #recoverDialog input:-webkit-autofill:focus,
+    #importDialog input:-webkit-autofill, #importDialog input:-webkit-autofill:hover, #importDialog input:-webkit-autofill:focus,
+    #deleteDialog input:-webkit-autofill, #deleteDialog input:-webkit-autofill:hover, #deleteDialog input:-webkit-autofill:focus{
+      -webkit-box-shadow:0 0 0 1000px #fff inset !important;
+      -webkit-text-fill-color:#111 !important;
+      caret-color:#111 !important;
+      color:#111 !important;
+    }
+    #createDialog input::placeholder,
+    #changePassphraseDialog input::placeholder,
+    #recoverDialog input::placeholder,
+    #importDialog input::placeholder,
+    #deleteDialog input::placeholder{
+      color:#5d513d !important;
+      opacity:1 !important;
+      -webkit-text-fill-color:#5d513d !important;
+    }
+    #createDialog input:focus, #createDialog select:focus,
+    #changePassphraseDialog input:focus, #changePassphraseDialog select:focus,
+    #recoverDialog input:focus, #recoverDialog select:focus,
+    #importDialog input:focus, #importDialog select:focus,
+    #deleteDialog input:focus, #deleteDialog select:focus{
+      border-color:rgba(184, 138, 22, .9) !important;
+      box-shadow:0 0 0 3px rgba(184, 138, 22, .18) !important;
+    }
+    /* Skin-safe wallet dialog code chips: white highlight with black text across every skin. */
+    #createDialog code, #createDialog pre,
+    #changePassphraseDialog code, #changePassphraseDialog pre,
+    #recoverDialog code, #recoverDialog pre,
+    #importDialog code, #importDialog pre,
+    #deleteDialog code, #deleteDialog pre{
+      background:#fff !important;
+      color:#111 !important;
+      -webkit-text-fill-color:#111 !important;
+      border:1px solid rgba(176, 136, 37, .42) !important;
+      border-radius:8px !important;
+      box-shadow:0 1px 0 rgba(255,255,255,.9) inset !important;
+    }
+    #createDialog code,
+    #changePassphraseDialog code,
+    #recoverDialog code,
+    #importDialog code,
+    #deleteDialog code{
+      display:inline-block;
+      max-width:100%;
+      padding:.14rem .38rem;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+      vertical-align:baseline;
+    }
+    #createDialog pre,
+    #changePassphraseDialog pre,
+    #recoverDialog pre,
+    #importDialog pre,
+    #deleteDialog pre{
+      padding:.5rem .65rem !important;
+      white-space:pre-wrap !important;
+      overflow:auto !important;
+    }
+    #createDialog pre code,
+    #changePassphraseDialog pre code,
+    #recoverDialog pre code,
+    #importDialog pre code,
+    #deleteDialog pre code{
+      display:block;
+      background:transparent !important;
+      border:none !important;
+      padding:0 !important;
+    }
+    .qr-preview{
+      width:144px;height:144px;border:2px dashed rgba(var(--td-skin-muted-rgb), 0.8);border-radius:8px;
+      display:flex;align-items:center;justify-content:center;
+      font:600 16px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--td-skin-white);user-select:none
+    }
+
+    /* Assets table: two columns, left-justified, 30/70 split */
+    #assetsTable{ min-width:620px; width:100% }
+    #vaultsTable{ min-width:560px; width:100% }
+    #vaultsTable td:nth-child(4){ overflow-wrap:anywhere }
+    #vaultsTable td:nth-child(2), #vaultsTable td:nth-child(3){ white-space:nowrap }
+    #assetsTable thead th, #assetsTable tbody td{ text-align:left }
+    #assetsTable thead th:nth-child(1), #assetsTable tbody td:nth-child(1){ width:30% }
+    #assetsTable thead th:nth-child(2), #assetsTable tbody td:nth-child(2){ width:70% }
+
+    /* Create Wallet dropdown: keep human-readable action labels on one line */
+    nav.topnav #dd-create{
+      min-width: 280px !important;
+    }
+    nav.topnav #dd-create a{
+      display: block !important;
+      white-space: nowrap !important;
+      padding: 8px 14px !important;
+    }
+    nav.topnav #dd-create br{
+      display: none !important;
+    }
+    body[data-client-ui-mode="operator_oma_only"] nav.topnav #dd-create a#menuCreateCompliance,
+    body[data-client-ui-mode="operator_oma_only"] nav.topnav #dd-create a#menuRecoverCompliance{
+      display: none !important;
+    }
+
+    /* Wallet nav mobile fix: keep logo visible above wrapped links and Create Wallet control */
+    @media (max-width: 760px){
+      nav.topnav{
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        gap: .75rem 1rem !important;
+      }
+      nav.topnav > ul:first-child{
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+      }
+      nav.topnav > ul:first-child img{
+        height: 52px !important;
+      }
+      nav.topnav > ul:nth-of-type(2){
+        width: 100% !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: .35rem .9rem !important;
+      }
+      nav.topnav > ul:nth-of-type(2) li{
+        flex: 0 0 auto !important;
+      }
+      nav.topnav .menu{
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+      }
+      nav.topnav .dd-toggle{
+        width: auto !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+      }
+      nav.topnav .dd-panel{
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        max-width: min(92vw, 320px) !important;
+      }
+    }
+    #walletColors{
+      display:inline-grid;
+      place-items:center;
+      inline-size:2.25rem;
+      block-size:2.25rem;
+      padding:0;
+      vertical-align:middle;
+    }
+    #walletColors[hidden],
+    #walletColorsItem:has(> #walletColors[hidden]){display:none;}
+    .wallet-color-wheel{
+      inline-size:1.3rem;
+      aspect-ratio:1;
+      border-radius:50%;
+      border:1px solid rgba(0,0,0,.18);
+      background:
+        radial-gradient(circle, rgba(255,255,255,.88), rgba(255,255,255,0) 70%),
+        conic-gradient(from 345deg, #16cf29, #eff000 16%, #ff392b 33%, #ec00d6 51%,
+          #3520f3 68%, #00d2ed 83%, #16cf29);
+    }
+    #walletColorsDialog{width:min(92vw,26rem);}
+    #walletColorsDialog article{background:var(--td-skin-panel);color:var(--td-skin-text);}
+  </style>
+<link rel="stylesheet" href="/desktop-ui.css"></head>
+<body data-skin="classic_teal">
+
+  <main class="container">
+    <nav class="topnav" aria-label="Primary">
+      <ul>
+        <li>
+          <a href="#" aria-label="Token Depot" aria-disabled="true" tabindex="-1">
+            <img src="static/icon/logo.png" alt="Token Depot logo" style="height:60px; display:block;">
+          </a>
+        </li>
+      </ul>
+      <ul>
+        <li><a href="#" data-oma-app="offers">Offers</a></li>
+        <li><a href="#" data-oma-app="token-depot-apps">Token Depot Apps</a></li>
+        <li><a href="#desktopRedeem" id="btnRedeem">Redeem</a></li>
+        <li><a href="#" id="btnLogout">Logout</a></li>
+        <li id="walletColorsItem">
+          <button id="walletColors" type="button" title="Wallet colors" aria-label="Wallet colors"
+            aria-haspopup="dialog" aria-controls="walletColorsDialog" hidden>
+            <span class="wallet-color-wheel" aria-hidden="true"></span>
+          </button>
+        </li>
+      </ul>
+      <div class="menu">
+        <button id="btnCreateWalletMenu" class="dd-toggle" data-dd="create" aria-haspopup="true" aria-expanded="false">Create a Wallet </button>
+        
+      </div>
+    </nav>
+    <dialog id="walletColorsDialog" aria-labelledby="walletColorsTitle">
+      <article>
+        <header><h3 id="walletColorsTitle">Wallet colors</h3></header>
+        <label for="walletSkinColor">Skin color</label>
+        <select id="walletSkinColor"></select>
+        <label><input type="checkbox" id="walletSkinDefault"> Set as the app default</label>
+        <p id="walletSkinStatus" role="status"></p>
+        <footer>
+          <button type="button" id="walletSkinCancel" class="secondary">Cancel</button>
+          <button type="button" id="walletSkinSave">Save</button>
+        </footer>
+      </article>
+    </dialog>
+<aside id="previewNotice" style="border:1px solid rgba(var(--td-skin-border-rgb),.35);border-radius:12px;padding:12px 16px;margin:0 0 24px;background:var(--td-skin-panel)">
+<strong id="previewModeLabel">OMA DESKTOP WALLET</strong><p id="previewStatus" role="status" aria-live="polite">Create or import your OMA wallet. Keys and signing stay on this Mac.</p>
+<p id="appRequestStatus" role="status" aria-live="polite"></p></aside>
+    
+
+    <!-- Menu styles live in /static/css/style.css -->
+
+    
+
+    
+
+    
+
+    
+
+    <!-- Address + toolbar -->
+    <section class="card">
+      <header><h4 id="walletIdHeader">Wallet ID: —</h4></header>
+
+      <div class="toolbar" id="networkSelectorRow" style="margin:.25rem 0 .25rem 0">
+        <label for="networkSelect" style="min-width:60px;margin:0">Network</label>
+        <select id="networkSelect" title="Select network">
+          <option value="testnet">testnet-10</option>
+          <option value="mainnet">mainnet</option>
+        </select>
+        <span id="networkNote" class="muted" style="margin-left:auto"><small></small></span>
+        <small class="muted" id="homeDosMessage" hidden><a href="#" id="homeDosHome" aria-haspopup="dialog" aria-controls="homeDosDialog">Home DOS</a><span id="homeDosStatus" role="status" aria-live="polite"></span></small>
+      </div>
+
+      <div class="toolbar" id="walletSelectorRow" style="margin:.25rem 0 .25rem 0">
+        <label for="walletSelect" style="min-width:60px;margin:0">Wallet</label>
+        <select id="walletSelect" title="Select vault wallet" disabled></select>
+      </div>
+
+      <div class="toolbar wallet-lock-controls">
+        <button id="btnKeyfileUnlock" type="button" aria-haspopup="dialog" disabled>Unlock Wallet</button>
+        <button id="btnKeyfileClear" type="button" class="secondary" disabled>Lock</button>
+        <span id="keyfileStatus" role="status"></span>
+      </div>
+      <p id="hostedConnectionNotice" role="status" hidden></p>
+
+      <div class="wallet-address-wrap">
+        <div>
+
+          <p class="addr">
+            <strong id="wAddress">—</strong>
+            <span class="addr-actions" aria-label="Wallet address actions">
+              <button id="btnCopyAddress" type="button" class="addr-icon-btn" title="Copy address" aria-label="Copy address">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="9" y="9" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.8"></rect>
+                  <path d="M7 15H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+              </button>
+              <button id="btnAddressQr" type="button" class="addr-icon-btn" title="Show address QR" aria-label="Show address QR">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="4" y="4" width="5" height="5" rx="0.6" stroke="currentColor" stroke-width="1.8"></rect>
+                  <rect x="15" y="4" width="5" height="5" rx="0.6" stroke="currentColor" stroke-width="1.8"></rect>
+                  <rect x="4" y="15" width="5" height="5" rx="0.6" stroke="currentColor" stroke-width="1.8"></rect>
+                  <path d="M15 15h2v2h-2z" stroke="currentColor" stroke-width="1.8"></path>
+                  <path d="M19 15h1v1h-1z" stroke="currentColor" stroke-width="1.8"></path>
+                  <path d="M15 19h1v1h-1z" stroke="currentColor" stroke-width="1.8"></path>
+                  <path d="M18 18h2v2h-2z" stroke="currentColor" stroke-width="1.8"></path>
+                </svg>
+              </button>
+            </span>
+            <span id="copyStatus" class="muted" style="margin-left:.5rem"></span>
+          </p>
+
+          <div class="toolbar" style="margin:.5rem 0 .25rem 0">
+            <label for="wTo" style="min-width:50px;margin:0">To</label>
+            <input id="wTo" type="text" placeholder="kaspa:..." style="padding:6px 8px;border:1px solid rgba(var(--td-skin-white-rgb), 0.75);border-radius:6px;max-width:100%">
+          </div>
+
+          <div class="toolbar" style="margin:.25rem 0 .5rem 0">
+            <label for="wAmt" style="min-width:50px;margin:0">Amount</label>
+            <input id="wAmt" type="text" placeholder="e.g. 1.00" style="width:180px;padding:6px 8px;border:1px solid rgba(var(--td-skin-white-rgb), 0.75);border-radius:6px">            <button id="btnMax" type="button" class="secondary half">MAX</button>
+            <span id="wSendResult" class="muted" style="margin-left:auto"></span>
+          </div>
+
+          <div class="toolbar">
+            <select id="tokenSelect" title="Select token for actions"></select>
+            <div id="sendPriorityOptions" hidden>
+              <label for="sendComparePriority"><input id="sendComparePriority" type="checkbox"> Compare priority fee</label>
+              <small class="muted">Send uses the standard fee by default.</small>
+            </div>
+            <button id="btnSend"    class="half" type="button">Send</button>
+	    <button id="btnRefresh" class="half secondary" type="button">Refresh</button>
+            <button id="btnFeeEstimate" class="half secondary" type="button">Estimate fees</button><button id="btnSwaps"   class="half primary" type="button">Swap</button>
+            <button id="btnDelete" class="half contrast" type="button" title="Delete a wallet" disabled title="This app uses existing self-custody keyfiles">Delete Wallet</button>
+            <span id="lastUpdated" class="muted"><small>—</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assets -->
+    <article class="card">
+      <header><h3>Assets</h3></header>
+      <div class="overflow-auto">
+        <table id="assetsTable" role="grid">
+          <thead>
+            <tr>
+              <th>Icon</th>
+              <th>Symbol</th>
+              <th>Balance</th>
+              <th>Name</th>
+              <th>CA / Asset ID</th>
+            </tr>
+          </thead>
+          <tbody id="assetsBody"></tbody>
+        </table>
+      </div>
+
+    </article>
+
+
+
+    <article class="card" aria-labelledby="vaultsHeading">
+      <header><h3 id="vaultsHeading">Vaults</h3></header>
+      <p id="vaultsStatus" class="muted" role="status">Select a wallet to see its vaults and saved KAS locks.</p>
+      <div id="vaultsTableWrap" class="overflow-auto" hidden>
+        <table id="vaultsTable">
+          <thead>
+            <tr>
+              <th scope="col">Position</th>
+              <th scope="col">KAS reserve or lock</th>
+              <th scope="col">Outstanding debt</th>
+              <th scope="col">Vault ID or lock outpoint</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vaultsBody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h3>Send Whitelist</h3></header>
+      <p class="muted" style="margin:.25rem 0 .75rem 0">
+        Wallet-local recipient protection. Added addresses require 24 hours before they can receive sends. If the whitelist would otherwise become empty, the previous whitelist behavior remains in effect until the final removal has aged 24 hours.
+      </p>
+
+      <div class="toolbar" style="margin:.25rem 0 .75rem 0">
+        <span class="muted">Active wallet network: <strong id="whitelistActiveNetwork">—</strong></span>
+        <label for="whitelistAddress" style="min-width:70px;margin:0">Address</label>
+        <input id="whitelistAddress" type="text" placeholder="kaspa:... or kaspatest:..." style="min-width:320px;max-width:100%">
+        <button id="btnWhitelistAdd" type="button" class="secondary">Add Address</button>
+        <button id="btnWhitelistRefresh" type="button" class="secondary">Refresh</button>
+        <span id="whitelistMsg" class="muted" style="margin-left:auto"><small>—</small></span>
+      </div>
+
+      <div class="overflow-auto">
+        <table id="whitelistTable" role="grid" style="min-width:980px; width:100%">
+          <thead>
+            <tr>
+              <th>Address</th>
+              <th style="width:180px">Added</th>
+              <th style="width:180px">Removed</th>
+              <th style="width:110px">Action</th>
+            </tr>
+          </thead>
+          <tbody id="whitelistBody"></tbody>
+        </table>
+      </div>
+    </article>
+    <article class="card" id="broadcastCouponCard">
+      <header>
+        <h3 id="bulkHelperBridgeTitle">Broadcast Maker</h3>
+        <h3 id="bulkHelperCouponTitle" style="display:none">Coupon Broadcaster</h3>
+      </header>
+
+      <p class="muted" style="margin:.25rem 0 .75rem 0;border:1px solid rgba(255,210,92,.55);border-radius:10px;padding:.55rem .7rem;background:rgba(255,210,92,.08)">
+        <strong>Coupon Broadcaster compatibility:</strong> KRC20 coupon tokens only. KCC20 token support is not available yet.
+      </p>
+
+      <div id="bulkHelperBridgePanel" hidden>
+        <p class="muted" style="margin:.25rem 0 .75rem 0">
+          Load a broadcast JSON file, preview the rows, confirm that it matches the Active wallet ID, selected asset, network, and unlocked keyfile session, then broadcast the batch through the canonical wallet send engine.
+        </p>
+
+        <details class="muted" style="margin:.25rem 0 .85rem 0">
+          <summary><strong>How to create a broadcast batch file</strong></summary>
+          <div style="display:grid; gap:.55rem; margin-top:.65rem;">
+            <p style="margin:0">
+              Create a plain text file ending in <code>.json</code>. The file must describe one asset, one source wallet, one network, and one or more destination rows. Before broadcasting, select the same asset in the wallet, select the matching active wallet, and unlock the matching keyfile.
+            </p>
+            <ol style="margin:.15rem 0 .15rem 1.25rem; padding:0">
+              <li><code>networkId</code> must match the active wallet network, such as <code>testnet-10</code>.</li>
+              <li><code>sourceWalletAddress</code> must exactly match the active wallet address shown above.</li>
+              <li>Use either <code>assetName</code> for ticker-based sends or <code>ca</code> for contract-address sends.</li>
+              <li><code>amountRaw</code> is raw base units, not display units. For an asset with 8 decimals, <code>100000000</code> means 1 token.</li>
+              <li><code>fulfillmentBatchId</code> and each <code>fulfillmentExecutionNonce</code> must be unique 64-character lowercase hex strings.</li>
+              <li>Broadcast Maker stops on the first failed row and downloads a result file after execution.</li>
+            </ol>
+            <pre style="white-space:pre-wrap; overflow:auto; margin:0"><code>{
+  "version": 1,
+  "kind": "transfer_list",
+  "networkId": "testnet-10",
+  "sourceWalletAddress": "kaspatest:replace_with_active_wallet_address",
+  "assetName": "TDTST",
+  "ca": "",
+  "decimals": 8,
+  "fulfillmentBatchId": "1111111111111111111111111111111111111111111111111111111111111111",
+  "rows": [
+    {
+      "purchaseId": "ROW-001",
+      "to": "kaspatest:replace_with_destination_address",
+      "amountRaw": "100000000",
+      "fulfillmentExecutionNonce": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ]
+}</code></pre>
+            <p style="margin:0">
+              This broker-facing file is generated from prepared bridge fulfillment work. It is only shown to the configured bridge inventory wallet for the active network.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div id="bulkHelperCouponPanel">
+        <p class="muted" style="margin:.25rem 0 .75rem 0">
+          Load a subscriber CSV file, preview the recipient rows, confirm that it matches the Active wallet ID, selected coupon token, network, amount, and unlocked keyfile session, then simply click to broadcast the coupons.
+        </p>
+        <details class="muted" style="margin:.25rem 0 .85rem 0">
+          <summary><strong>How to create a coupon subscriber CSV file</strong></summary>
+          <div style="display:grid; gap:.55rem; margin-top:.65rem;">
+            <p style="margin:0">
+              Create a CSV file with a header row. The CSV controls recipients and optional subscriber details only. The wallet controls the selected coupon token and amount. KAS is not supported for coupons.
+            </p>
+            <ol style="margin:.15rem 0 .15rem 1.25rem; padding:0">
+              <li><code>address</code> is required and must be a valid KRC-20 receive address for the active network.</li>
+              <li><code>label</code>, <code>email</code>, <code>subscriber_id</code>, and <code>notes</code> are optional wallet-supported columns.</li>
+              <li>You may add marketing columns such as <code>first_name</code>, <code>last_name</code>, <code>company</code>, <code>phone</code>, <code>source</code>, <code>signup_date</code>, <code>consent_email</code>, and <code>consent_sms</code>.</li>
+              <li>Unknown columns are ignored by the wallet importer and remain only in your source CSV records.</li>
+              <li>Duplicate or invalid recipient addresses block execution before broadcast.</li>
+              <li>The CSV must not include token, amount, bridge purchase, fulfillment batch, or fulfillment nonce fields.</li>
+              <li>Coupon Broadcaster stops on the first failed row and downloads a CSV result file after execution.</li>
+            </ol>
+            <pre style="white-space:pre-wrap; overflow:auto; margin:0"><code>address,label,email,subscriber_id,first_name,last_name,company,phone,source,signup_date,consent_email,consent_sms,notes
+kaspatest:replace_with_coupon_receive_address,Todd,todd@example.com,SUB-001,Todd,Example,Example Company,555-0101,website-form,2026-05-06,yes,no,example note</code></pre>
+            <p style="margin:0">
+              Download the example CSV, replace the placeholder addresses, and keep the header row as the first row. You can create the file from a website form builder, spreadsheet, CRM export, or mailing-list tool before loading it here.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="toolbar" style="margin:.25rem 0 .5rem 0">
+        <label for="bulkHelperFile" style="min-width:120px;margin:0">Subscriber file (.csv)</label>
+        <a id="bulkHelperCouponSampleLink" href="#" download="coupon_subscribers_demo.csv" class="muted" style="display:none;font-size:.9rem" aria-disabled="true" tabindex="-1">example</a>
+        <input id="bulkHelperFile" type="file" accept=".csv,text/csv">
+        <button id="btnBulkHelperLoad" type="button" class="secondary">Load Broadcast</button>
+        <button id="btnBulkHelperClear" type="button" class="secondary">Clear</button>
+        <button id="btnBulkHelperExecute" type="button" class="primary">Broadcast Batch</button>
+        <button id="btnBatchNew" type="button" class="secondary">New campaign</button><button id="btnBatchExport" type="button" class="secondary">Export results</button><span id="bulkHelperMsg" class="muted" style="margin-left:auto"><small>—</small></span>
+      </div>
+
+      <div id="bulkHelperSummary" class="muted" style="display:none; margin:.5rem 0;"></div>
+
+      <div class="overflow-auto" id="bulkHelperTableWrap" style="display:none;">
+        <table id="bulkHelperTable" role="grid" style="min-width:1240px; width:100%">
+          <thead>
+            <tr>
+              <th style="width:170px">purchase id</th>
+              <th>destination</th>
+              <th style="width:140px">amount</th>
+              <th style="width:140px">amount raw</th>
+              <th style="width:140px">result</th>
+              <th style="width:220px">txid</th>
+            </tr>
+          </thead>
+          <tbody id="bulkHelperRows"></tbody>
+        </table>
+      </div>
+    </article>
+<details class="card" id="appRequestHistory">
+  <summary>Saved app signing requests</summary>
+  <div id="appRequestList"></div>
+  <button id="appRequestsMore" type="button" class="secondary outline" aria-controls="appRequestList" hidden>Show 5 more</button>
+  <details id="appRequests">
+    <summary>Troubleshooting</summary>
+    <p id="appConnectionStatus" role="status" aria-live="polite"></p>
+    <label><input id="automaticAppRequests" type="checkbox" checked> Receive app signing requests automatically</label>
+    <div class="oma-app-controls">
+      <button id="appConnectionRestart" type="button">Reconnect apps</button>
+      <button id="appRequestsRefresh" type="button">Refresh saved requests</button>
+      <button id="appIdentityExport" type="button">Export public wallet</button>
+      <label>Unsigned request (.json)<input id="appRequestFile" type="file" accept=".json,application/json"></label>
+      <button id="appRequestLoad" type="button">Load request</button>
+    </div>
+    <details id="redeemDeployment" hidden>
+      <summary>Testnet-10 family receipt</summary>
+      <div id="redeemDeploymentFields">
+        <label for="redeemDeploymentName">Token name</label>
+        <input id="redeemDeploymentName" type="text" maxlength="64" value="DollarKAS">
+        <label for="redeemDeploymentTicker">Ticker</label>
+        <input id="redeemDeploymentTicker" type="text" maxlength="16" value="DK1">
+        <label for="redeemDeploymentCap">Maximum supply</label>
+        <input id="redeemDeploymentCap" type="text" inputmode="decimal" value="10000">
+        <button id="redeemDeploymentReview" type="button">Review deployment</button>
+      </div>
+      <button id="redeemDeploymentExport" type="button" hidden>Export family receipt</button>
+      <p id="redeemDeploymentStatus" class="muted" role="status" aria-live="polite"></p>
+    </details>
+  </details>
+</details>
+<details class="card" id="transactionHistory"><summary>Local transaction history and recovery</summary><p id="operationStatus" role="status" aria-live="polite"></p><div id="operationList"></div></details>
+
+    
+
+    <!-- Create Wallet Dialog -->
+    
+
+    <!-- Change Passphrase Dialog -->
+    
+
+    <!-- Recover Wallet Dialog -->
+    
+
+    <!-- Import Wallet Dialog -->
+    
+
+    <!-- Delete Wallet Dialog -->
+    
+
+    <!-- Swaps Modal Host -->
+    <div id="swapsModalHost"></div>
+
+    <section id="openSwapV2WalletMount" aria-label="Open Swap V2" style="display:none"></section>
+
+
+
+
+
+
+
+
+
+
+
+  
+      <footer style="
+      margin-top: 48px;
+      background: var(--td-skin-black);
+      color: var(--td-skin-white);
+      padding: 22px 16px;
+      border-top: 1px solid rgba(var(--td-skin-white-rgb), 0.12);
+    ">
+      <div style="
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px 28px;
+        align-items: center;
+        justify-content: space-between;
+      ">
+        <div style="line-height: 1.35;">
+          <div style="font-weight: 700; letter-spacing: 0.06em;">
+            TOKEN DEPOT CORP.
+          </div>
+          <div style="opacity: 0.9;">
+            Statesville, NC 28625
+          </div>
+          <div style="opacity: 0.9;">
+            <a id="footerWebsite" href="#">token-depot.com</a>
+          </div>
+        </div>
+
+        <div style="text-align: right; line-height: 1.35;">
+          <div style="opacity: 0.9;">
+            © <span id="td-footer-year">2026</span> Token Depot Corp. All rights reserved.
+          </div>
+          <div style="opacity: 0.75; font-size: 0.92em;">
+            Secure digital asset operations • Compliance-first workflows
+          </div>
+        </div>
+      </div>
+
+      
+    </footer>
+  </main>
+<dialog id="homeDosDialog" aria-labelledby="homeDosTitle">
+  <article class="card">
+    <header><h3 id="homeDosTitle">Home DOS</h3></header>
+    <p id="homeDosTarget"></p>
+    <div id="homeDosEditor" hidden>
+      <label for="homeDosAddressInput">Home DOS URL</label>
+      <input id="homeDosAddressInput" type="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://token-depot.com/login.html">
+      <small class="muted">Clear the address to use the Token Depot login page.</small>
+    </div>
+    <p id="homeDosDialogMessage" role="status" aria-live="polite"></p>
+    <footer>
+      <button id="homeDosPrimary" type="button">Open</button>
+      <button id="homeDosSecondary" type="button" class="secondary">Edit</button>
+      <button id="homeDosCancel" type="button" class="secondary">Cancel</button>
+    </footer>
+  </article>
+</dialog>
+
+<dialog id="walletVaultAction" aria-labelledby="walletVaultActionTitle" aria-describedby="walletVaultActionDetails">
+  <article class="card">
+    <header><h3 id="walletVaultActionTitle"></h3></header>
+    <p id="walletVaultActionDetails"></p>
+    <div id="walletVaultActionAmountField">
+      <label for="walletVaultActionAmount">KAS to add</label>
+      <input id="walletVaultActionAmount" type="text" inputmode="decimal" autocomplete="off">
+    </div>
+    <p id="walletVaultActionStatus" role="status" aria-live="polite"></p>
+    <footer>
+      <button id="walletVaultActionReview" type="button">Review</button>
+      <button id="walletVaultActionCancel" type="button" class="secondary">Cancel</button>
+    </footer>
+  </article>
+</dialog>
+
+<dialog id="desktopRedeem" aria-labelledby="desktopRedeemTitle" style="width:min(92vw,36rem)">
+  <article class="card">
+    <header>
+      <h3 id="desktopRedeemTitle">Redeem for KAS</h3>
+      <small class="muted">Testnet-10</small>
+    </header>
+    <section class="oma-redeem-instructions" aria-labelledby="desktopRedeemInstructions">
+      <strong id="desktopRedeemInstructions">Instructions and responses</strong>
+      <p id="desktopRedeemStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+    <p id="desktopRedeemBalance" hidden></p>
+    <div id="desktopRedeemFields" hidden>
+      <label for="desktopRedeemVault">Vault</label>
+      <select id="desktopRedeemVault"></select>
+      <label for="desktopRedeemAmount">Amount <span id="desktopRedeemSymbol"></span></label>
+      <div class="row" style="display:flex;gap:.5rem;align-items:baseline">
+        <input id="desktopRedeemAmount" type="text" inputmode="decimal" autocomplete="off">
+        <button id="desktopRedeemMax" type="button" class="secondary">Max</button>
+      </div>
+    </div>
+    <footer>
+      <button id="desktopRedeemReview" type="button" disabled>Review redemption</button>
+      <button id="desktopRedeemCheck" type="button" hidden>Check network status</button>
+      <button id="desktopRedeemCancel" type="button" class="secondary">Cancel</button>
+      <button id="desktopRedeemDone" type="button" hidden>Done</button>
+    </footer>
+  </article>
+</dialog>
+
+<dialog id="walletQrDialog" class="wallet-qr-dialog">
+      <article>
+        <header>
+          <strong>Wallet Address QR</strong>
+        </header>
+        <div style="display:grid; gap:.75rem; justify-items:center; padding:.25rem 0">
+          <div class="qr-preview" id="walletQrPreviewBox" aria-hidden="true">QR Code</div>
+          <p class="muted" style="margin:0; text-align:center">QR for the active wallet address</p>
+        </div>
+        <p id="walletQrStatus" role="status" aria-live="polite"></p><footer>
+          <button type="button" id="btnCloseWalletQr" class="secondary">Close</button>
+        </footer>
+      </article>
+    </dialog><dialog id="openOfferDialog" aria-labelledby="openOfferTitle" style="width:min(94vw,940px);max-height:92vh;overflow:auto"><article class="card">
+  <header class="h"><div class="l" id="openOfferTitle">OMA Wallet — Open Swaps</div><button id="openOfferClose" type="button" class="secondary">Close</button></header>
+  <section id="openOfferStep">
+    <p id="openOfferUnavailable" hidden></p>
+    <div id="openOfferCreate"><div class="grid two"><div><h3>Create Open Swap offer</h3><p class="note">Use the asset and amount selected in your wallet. Set the KAS payment and offer lifetime here. Make Offer signs on this Mac. Publish lists the saved Testnet offer on your connected website.</p></div><div class="note"><div>From: <span id="openOfferFrom"></span></div><div>Asset: <span id="openOfferAsset"></span></div></div></div><hr>
+    <div class="field-block trade-row"><div class="trade-col"><label for="openOfferPaymentMethod">Payment method</label><input id="openOfferPaymentMethod" type="text" value="KAS" readonly></div><div class="trade-col"><label for="openOfferAsk">Payment amount</label><input id="openOfferAsk" type="text" inputmode="decimal" autocomplete="off" placeholder="How much KAS you want to receive"></div><div class="trade-col"><label for="openOfferTtlMode">TTL</label><div class="ttl-fields"><select id="openOfferTtlMode"><option value="hours">Hours</option><option value="eod">End of Day</option><option value="gtc">Good Till Cancelled (GTC)</option></select><input id="openOfferHours" type="number" min="1" max="168" step="1" value="4" aria-label="TTL hours"></div></div></div>
+    <p class="note">TTL controls how long the offer remains visible before expiring automatically. Hours defaults to 4 and may be 1–168. End of Day expires at local midnight. Good Till Cancelled does not expire automatically.</p>
+    <div class="field-block"><label for="openOfferDescription">Offer description / terms (optional)</label><textarea id="openOfferDescription" rows="3" maxlength="2000" placeholder="Example: 10% off Hoymiles equipment order. Valid for one eligible purchase."></textarea><div class="note">Use this for coupon terms, merchant instructions, or what the token can be redeemed for.</div></div>
+    <div class="field-block"><label for="openOfferInfoUrl">More information URL (optional)</label><input id="openOfferInfoUrl" type="text" maxlength="500" autocomplete="off" placeholder="https://example.com/offer-terms"><div class="note">Optional http/https link for full offer terms.</div></div>
+    <p id="openOfferPriceStatus" role="status" aria-live="polite" hidden></p><div id="openOfferSummaryPanel" class="panel" style="margin-top:1rem"><strong>Offer structure</strong><div class="overflow-auto"><table id="openOfferSummaryTable" role="grid"><thead><tr><th>Role</th><th>Asset</th><th>Amount</th></tr></thead><tbody><tr><td>Offered asset</td><td id="openOfferSummarySellAsset">—</td><td id="openOfferSummarySellAmount">—</td></tr><tr><td>Settlement asset</td><td id="openOfferSummaryBuyAsset">—</td><td id="openOfferSummaryBuyAmount">—</td></tr></tbody></table></div></div>
+    <div class="row" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem"><button id="openOfferAnalyze" type="button" class="secondary">Analyze</button><button id="openOfferMake" type="button" disabled>Make Offer (Swap)</button><button id="openOfferResume" type="button" class="secondary" hidden>Resume saved offer</button><button id="openOfferUnlock" type="button" class="secondary" hidden>Unlock Wallet</button></div>
+    <p id="openOfferStatus" role="status" aria-live="polite"></p><p id="openOfferAnalysis" role="status" aria-live="polite"></p><section id="openOfferAnalyzerPanel" class="analyzer-panel" style="margin-top:1rem">
+  <div id="openOfferAnalyzerSummary" class="analyzer-summary"></div>
+  <div id="openOfferAnalyzerHints" class="analyzer-hints note"></div>
+  <div id="openOfferAnalyzerStatusRow" class="analyzer-status-row"><div id="openOfferAnalyzerBadge" class="analyzer-status-badge" role="status"></div><div id="openOfferAnalyzerBlockers" class="analyzer-blockers"></div><div id="openOfferAnalyzerNotes" class="analyzer-notes note"></div></div>
+  <div id="openOfferAssetMetaPanel" class="analyzer-meta-panel" style="margin-top:.75rem"><div class="grid two">
+    <div><strong id="openOfferSellHeader">Offered asset</strong><div><small>Ticker:</small> <span id="openOfferSellTicker">—</span></div><div><small>Name:</small> <span id="openOfferSellName">—</span></div><div><small>Type:</small> <span id="openOfferSellType">—</span></div><div><small>Decimals:</small> <span id="openOfferSellDecimals">—</span></div><div><small>CA / Asset ID:</small> <span id="openOfferSellCa">—</span></div><div><small>Total minted:</small> <span id="openOfferSellMinted">—</span></div><div><small>Max supply:</small> <span id="openOfferSellMax">—</span></div><div><small>Holders:</small> <span id="openOfferSellHolders">—</span></div><div><small>Transfers:</small> <span id="openOfferSellTransfers">—</span></div><div><small>Mints:</small> <span id="openOfferSellMints">—</span></div></div>
+    <div><strong id="openOfferBuyHeader">Settlement asset</strong><div><small>Ticker:</small> <span id="openOfferBuyTicker">—</span></div><div><small>Name:</small> <span id="openOfferBuyName">—</span></div><div><small>Type:</small> <span id="openOfferBuyType">—</span></div><div><small>Decimals:</small> <span id="openOfferBuyDecimals">—</span></div></div>
+  </div></div>
+</section></div><hr><h4>Active offers on this Mac</h4><p>Sign in and connect your unlocked wallet on the website where you want to publish.</p><div id="openOfferQueue">
+  <p id="openOfferQueueStatus" role="status" aria-live="polite"></p>
+  <div id="krc20PublishBar" hidden>
+    <label id="krc20PublishChoice" for="krc20PublishGroup" hidden>KRC20 offers to publish
+      <select id="krc20PublishGroup"></select>
+    </label>
+    <p id="krc20PublishSummary"></p>
+    <button id="krc20PublishButton" type="button" data-offer-action="publish" data-offer-mode="open_swap_v2">Publish</button>
+  </div>
+  <p id="krc20PublishStatus" role="status" aria-live="polite"></p>
+  <div id="dk1PublishBar" hidden>
+    <label id="dk1PublishChoice" for="dk1PublishGroup" hidden>Offers to publish
+      <select id="dk1PublishGroup"></select>
+    </label>
+    <p id="dk1PublishSummary"></p>
+    <p id="dk1PublishWait" role="status"></p>
+    <button id="dk1PublishButton" type="button" data-offer-action="publish" data-offer-mode="d_stablecoin_open_v1">Publish</button>
+  </div>
+  <p id="dk1QueueActionStatus" role="status" aria-live="polite"></p>
+  <div id="openOfferActiveList"></div>
+  <details id="openOfferRecovery" hidden><summary>Offer recovery</summary>
+    <div id="openOfferRecoveryList"></div>
+  </details>
+</div>
+  </section>
+</article></dialog><dialog id="openOfferQuantityDialog" aria-labelledby="openOfferQuantityTitle" aria-describedby="openOfferQuantityHelp" style="width:min(92vw,28rem)"><article class="card">
+  <h3 id="openOfferQuantityTitle">Number of offers</h3>
+  <p id="openOfferQuantityHelp">How many identical open offers do you want to create? Maximum 10. Each offer needs three Desktop Wallet approvals.</p>
+  <label for="openOfferQuantity">Offers</label><input id="openOfferQuantity" type="text" inputmode="numeric" autocomplete="off" value="1">
+  <p id="openOfferQuantityError" role="alert" aria-live="polite"></p>
+  <div class="row"><button id="openOfferQuantityCancel" type="button" class="secondary">Cancel</button><button id="openOfferQuantityConfirm" type="button">Continue</button></div>
+</article></dialog>
+<dialog id="dk1PublishedDialog" aria-labelledby="dk1PublishedTitle" aria-describedby="dk1PublishedSummary" style="width:min(92vw,28rem)">
+  <article class="card">
+    <h3 id="dk1PublishedTitle">Published</h3>
+    <p id="dk1PublishedSummary"></p>
+    <button id="dk1PublishedDone" type="button" autofocus>Done</button>
+  </article>
+</dialog><script src="/swap-analyzer-shared.js"></script><script type="module" src="/renderer-adapter.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,7 @@
+{
+  "name": "oma-desktop-wallet",
+  "productName": "OMA Desktop Wallet",
+  "version": "0.3.186",
+  "description": "Standalone OMA wallet using the preserved OMA engine; keys and signing stay local",
+  "main": "main.cjs"
+}
